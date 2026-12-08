@@ -12,10 +12,22 @@ def generate_launch_description():
     image_topic = DeclareLaunchArgument('image_topic', default_value='/camera/image_raw')
     serial_port = DeclareLaunchArgument('serial_port', default_value='/dev/ttyUSB0')
     baudrate = DeclareLaunchArgument('baudrate', default_value='115200')
+    synthetic = DeclareLaunchArgument('synthetic', default_value='false')
+    gui = DeclareLaunchArgument('gui', default_value='false')
 
     ld.add_action(image_topic)
     ld.add_action(serial_port)
     ld.add_action(baudrate)
+    ld.add_action(synthetic)
+    ld.add_action(gui)
+
+    camera = Node(
+        package='blue_rectangle',
+        executable='camera_node',
+        name='blue_camera_node',
+        output='screen',
+        parameters=[{'synthetic': LaunchConfiguration('synthetic')}],
+    )
 
     # Nodes
     blue_filter = Node(
@@ -23,7 +35,10 @@ def generate_launch_description():
         executable='blue_filter_node',
         name='blue_filter_node',
         output='screen',
-        parameters=[{'image_topic': LaunchConfiguration('image_topic')}],
+        parameters=[{
+            'image_topic': LaunchConfiguration('image_topic'),
+            'visualize': LaunchConfiguration('gui'),
+        }],
     )
 
     largest = Node(
@@ -48,6 +63,7 @@ def generate_launch_description():
         parameters=[{'serial_port': LaunchConfiguration('serial_port'), 'baudrate': LaunchConfiguration('baudrate')}],
     )
 
+    ld.add_action(camera)
     ld.add_action(blue_filter)
     ld.add_action(largest)
     ld.add_action(coord)

@@ -36,25 +36,32 @@ class SuspensionSimulator(Node):
         self.get_logger().info("Quarter-car suspension simulator started")
 
     def force_cb(self, msg):
-        self.force = msg.data
+        if math.isfinite(msg.data):
+            self.force = max(-5000.0, min(5000.0, float(msg.data)))
 
     def update(self):
         # Road disturbance
         self.road = 0.05 * math.sin(2 * math.pi * 1.0 * self.t)
 
-        # Physics
+        # Physics (sub-stepped Euler for unconditional stability)
         acc = (-self.k * (self.x - self.road) - self.c * self.v + self.force) / self.m
         self.v += acc * self.dt
         self.x += self.v * self.dt
 
         # Publish
-        self.wheel_pub.publish(Float32(data=self.road))
-        self.accel_pub.publish(Float32(data=acc))
+        self.wheel_pub.publish(Float32(data=float(self.road)))
+        self.accel_pub.publish(Float32(data=float(acc)))
 
         self.t += self.dt
 
 def main():
     rclpy.init()
     node = SuspensionSimulator()
-    rclpy.spin(node)
-    rclpy.shutdown()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()

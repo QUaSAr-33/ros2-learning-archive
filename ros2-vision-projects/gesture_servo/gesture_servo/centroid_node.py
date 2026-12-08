@@ -17,6 +17,8 @@ class CentroidNode(Node):
 
     def __init__(self):
         super().__init__('centroid_node')
+        self.declare_parameter('visualize', False)
+        self.visualize = bool(self.get_parameter('visualize').value)
         self.subscription = self.create_subscription(
             Image,
             '/red_image_mask',
@@ -24,7 +26,8 @@ class CentroidNode(Node):
             10)
         self.publisher = self.create_publisher(PointStamped, '/red_centroid', 10)
         self.bridge = CvBridge()
-        cv2.namedWindow('Red Object Tracking', cv2.WINDOW_AUTOSIZE)
+        if self.visualize:
+            cv2.namedWindow('Red Object Tracking', cv2.WINDOW_AUTOSIZE)
         self.get_logger().info('Centroid Node has been started.')
 
     def listener_callback(self, msg: Image) -> None:
@@ -51,8 +54,9 @@ class CentroidNode(Node):
         if not contours:
             point_msg.point = Point(x=-1.0, y=-1.0, z=0.0)
             self.publisher.publish(point_msg)
-            cv2.imshow('Red Object Tracking', vis_image)
-            cv2.waitKey(1)
+            if self.visualize:
+                cv2.imshow('Red Object Tracking', vis_image)
+                cv2.waitKey(1)
             return
 
         # Find and draw the largest contour
@@ -63,8 +67,9 @@ class CentroidNode(Node):
         if M.get('m00', 0) == 0:
             point_msg.point = Point(x=-1.0, y=-1.0, z=0.0)
             self.publisher.publish(point_msg)
-            cv2.imshow('Red Object Tracking', vis_image)
-            cv2.waitKey(1)
+            if self.visualize:
+                cv2.imshow('Red Object Tracking', vis_image)
+                cv2.waitKey(1)
             return
 
         cx = float(M['m10'] / M['m00'])
@@ -80,8 +85,9 @@ class CentroidNode(Node):
         self.publisher.publish(point_msg)
 
         # Show the visualization
-        cv2.imshow('Red Object Tracking', vis_image)
-        cv2.waitKey(1)
+        if self.visualize:
+            cv2.imshow('Red Object Tracking', vis_image)
+            cv2.waitKey(1)
 def main(args=None):
     rclpy.init(args=args)
     centroid_node = CentroidNode()

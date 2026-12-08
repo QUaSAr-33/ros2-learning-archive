@@ -22,9 +22,11 @@ class BlueFilterNode(Node):
 		super().__init__('blue_filter_node')
 		self.declare_parameter('image_topic', '/camera/image_raw')
 		self.declare_parameter('area_threshold', 500)
+		self.declare_parameter('visualize', False)
 
 		image_topic = self.get_parameter('image_topic').get_parameter_value().string_value
 		self.area_threshold = self.get_parameter('area_threshold').get_parameter_value().integer_value
+		self.visualize = bool(self.get_parameter('visualize').value)
 
 		self.bridge = CvBridge()
 		self.subscription = self.create_subscription(
@@ -54,7 +56,8 @@ class BlueFilterNode(Node):
 		contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 		image=cv_image.copy()
 		cv2.drawContours(image, contours, -1, (0,255,0), 3)
-		cv2.imshow("Contours", image)
+		if self.visualize:
+			cv2.imshow("Contours", image)
 
 		rects = []
 		for cnt in contours:
@@ -79,11 +82,11 @@ class BlueFilterNode(Node):
 			for r in rects:
 				# construct box points from rectangle parameters and draw
 				box = cv2.boxPoints(((r['cx'], r['cy']), (r['w'], r['h']), r['angle']))
-				box = np.int0(box)
+				box = box.astype(int)
 				cv2.drawContours(image, [box], 0, (0, 0, 255), 2)
-			# show resulting image in a window; waitKey(1) keeps UI responsive
-			cv2.imshow('Detected Rectangles', image)
-			cv2.waitKey(1)
+			if self.visualize:
+				cv2.imshow('Detected Rectangles', image)
+				cv2.waitKey(1)
 		except Exception:
 			# visualization must not interfere with normal operation
 			pass

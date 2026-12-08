@@ -3,9 +3,14 @@
 <package format="3">
   <name>gazebo_basics</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Gazebo basics simple bot URDF and driver demo.</description>
   <maintainer email="axlan.shah33@gmail.com">shah-azlan</maintainer>
-  <license>TODO: License declaration</license>
+  <license>MIT</license>
+
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <exec_depend>robot_state_publisher</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

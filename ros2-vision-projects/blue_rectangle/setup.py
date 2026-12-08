@@ -28,6 +28,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'camera_node = blue_rectangle.camera_node:main',
             'blue_filter_node = blue_rectangle.blue_filter_node:main',
             'largest_blue_node = blue_rectangle.largest_blue_node:main',
             'coordinate_node = blue_rectangle.coordinate_node:main',

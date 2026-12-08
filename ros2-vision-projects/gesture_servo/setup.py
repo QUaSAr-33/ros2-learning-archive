@@ -29,6 +29,7 @@ data_files=[
     },
     entry_points={
         'console_scripts': [
+            'camera=gesture_servo.camera_node:main',
             'node1=gesture_servo.red_filter_node:main',
             'node2=gesture_servo.centroid_node:main',
             'node3=gesture_servo.action_node:main',

@@ -7,6 +7,8 @@ import numpy as np
 class RedFilterNode(Node):
     def __init__(self):
         super().__init__('red_filter_node')
+        self.declare_parameter('visualize', False)
+        self.visualize = bool(self.get_parameter('visualize').value)
         self.subscription = self.create_subscription(
             Image,
             'image_raw',  # from camera
@@ -15,8 +17,8 @@ class RedFilterNode(Node):
         self.publisher = self.create_publisher(Image, 'red_image_mask', 10)  # removed leading slash
         self.bridge = CvBridge()
         
-        # Create window for visualization
-        cv2.namedWindow('Red Detection', cv2.WINDOW_AUTOSIZE)
+        if self.visualize:
+            cv2.namedWindow('Red Detection', cv2.WINDOW_AUTOSIZE)
         self.get_logger().info('Red Filter Node has been started.')
     def listener_callback(self, msg):
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
@@ -38,8 +40,9 @@ class RedFilterNode(Node):
         mask_msg.header = msg.header  # Preserve timestamp and frame_id
         self.publisher.publish(mask_msg)
         
-        # Optional: Show debug visualization
-        cv2.imshow('Red Detection', np.hstack([cv_image, cv2.cvtColor(red_mask, cv2.COLOR_GRAY2BGR)]))
+        if self.visualize:
+            cv2.imshow('Red Detection', np.hstack([cv_image, cv2.cvtColor(red_mask, cv2.COLOR_GRAY2BGR)]))
+            cv2.waitKey(1)
 def main(args=None):
     rclpy.init(args=args)
     red_filter_node = RedFilterNode()
